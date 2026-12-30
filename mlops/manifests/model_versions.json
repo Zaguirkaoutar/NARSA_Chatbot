@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "versions": [
+    {
+      "version": "rag-v2.0.0-backend-integrated",
+      "registered_at": "2026-12-30T21:43:47.084621+00:00",
+      "stage": "staging",
+      "git_commit": "9f80af1",
+      "embedding_model": "intfloat/multilingual-e5-small",
+      "embedding_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "generation_mode": "extractive_default",
+      "minimum_cosine": 0.82,
+      "corpus_pdf_count": 0,
+      "eval_dataset_sha256": "29e48a8339277d8147023451a80a98f87735938f645d4728949a3a85770901c4",
+      "metrics": {
+        "language_accuracy": 1.0,
+        "turn_kind_accuracy": 1.0,
+        "keyword_recall": 1.0,
+        "latency_mean_ms": 0.789,
+        "latency_p95_ms": 2.165,
+        "quality_gate_passed": true
+      },
+      "mlflow_run_id": null
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-30T21:43:45.899706+00:00",
+  "pipeline_version": "1.0.0",
+  "random_seed": 42,
+  "corpus": {
+    "directory": "data/raw",
+    "pdf_count": 0,
+    "files": []
+  },
+  "eval_dataset": {
+    "path": "data/dataset/narsa_eval_sample.jsonl",
+    "sha256": "29e48a8339277d8147023451a80a98f87735938f645d4728949a3a85770901c4",
+    "record_count": 8,
+    "languages": {
+      "fr": 4,
+      "ar": 2,
+      "darija_lat": 1,
+      "darija_ar": 1
+    }
+  }
+}

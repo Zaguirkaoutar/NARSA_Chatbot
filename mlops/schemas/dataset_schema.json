@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NARSA Evaluation Sample Schema",
+  "type": "object",
+  "required": ["id", "question", "language", "expected_kind"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "question": { "type": "string", "minLength": 1 },
+    "language": { "type": "string", "enum": ["fr", "ar", "darija_ar", "darija_lat"] },
+    "expected_kind": { "type": "string", "enum": ["answer", "clarification", "abstention"] },
+    "expected_keywords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "category": { "type": "string" }
+  }
+}

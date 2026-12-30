@@ -1,0 +1,33 @@
+pipeline:
+  name: narsa-rag-mlops-complement
+  version: "1.0.0"
+  random_seed: 42
+  mlflow_note: "MLflow tracking is managed separately by Hajar; this config only stores optional run ID references."
+
+data:
+  raw_corpus_dir: data/raw
+  faq_csv_path: data/faq_template.csv
+  eval_dataset_path: data/dataset/narsa_eval_sample.jsonl
+  prepared_dir: mlops/manifests
+
+model:
+  rag_engine_module: rag.service
+  embedding_model: intfloat/multilingual-e5-small
+  embedding_revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+  embedding_dimension: 384
+  max_tokens: 512
+  minimum_cosine: 0.82
+  generation_mode: extractive_default
+
+evaluation:
+  min_language_accuracy: 0.80
+  max_p95_latency_ms: 500.0
+  supported_languages:
+    - fr
+    - ar
+    - darija_ar
+    - darija_lat
+  output_dir: reports/mlops
+
+registry:
+  manifest_path: mlops/manifests/model_versions.json

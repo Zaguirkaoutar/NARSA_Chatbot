@@ -22,3 +22,12 @@ models/*
 /mlartifacts/
 .env.*
 !.env.example
+
+# Tests & rapports générés volumineux
+.coverage
+.coverage.*
+reports/coverage_html/
+reports/jmeter/*/html_dashboard/
+jmeter.log
+node_modules/
+frontend/dist/

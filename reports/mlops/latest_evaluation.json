@@ -1,0 +1,113 @@
+{
+  "evaluated_at": "2026-12-30T21:43:47.078458+00:00",
+  "total_samples": 8,
+  "language_accuracy": 1.0,
+  "turn_kind_accuracy": 1.0,
+  "keyword_recall": 1.0,
+  "latency_mean_ms": 0.789,
+  "latency_p50_ms": 0.625,
+  "latency_p95_ms": 2.165,
+  "quality_gate_passed": true,
+  "thresholds": {
+    "min_language_accuracy": 0.8,
+    "max_p95_latency_ms": 500.0
+  },
+  "details": [
+    {
+      "id": "eval-001",
+      "category": "greeting",
+      "expected_language": "fr",
+      "detected_language": "fr",
+      "language_ok": true,
+      "expected_kind": "answer",
+      "actual_kind": "answer",
+      "kind_ok": true,
+      "keyword_hits": "1/1",
+      "latency_ms": 0.082
+    },
+    {
+      "id": "eval-002",
+      "category": "ambiguity",
+      "expected_language": "fr",
+      "detected_language": "fr",
+      "language_ok": true,
+      "expected_kind": "clarification",
+      "actual_kind": "clarification",
+      "kind_ok": true,
+      "keyword_hits": "2/2",
+      "latency_ms": 2.545
+    },
+    {
+      "id": "eval-003",
+      "category": "out_of_scope",
+      "expected_language": "fr",
+      "detected_language": "fr",
+      "language_ok": true,
+      "expected_kind": "abstention",
+      "actual_kind": "abstention",
+      "kind_ok": true,
+      "keyword_hits": "0/0",
+      "latency_ms": 1.458
+    },
+    {
+      "id": "eval-004",
+      "category": "out_of_scope",
+      "expected_language": "ar",
+      "detected_language": "ar",
+      "language_ok": true,
+      "expected_kind": "abstention",
+      "actual_kind": "abstention",
+      "kind_ok": true,
+      "keyword_hits": "0/0",
+      "latency_ms": 0.757
+    },
+    {
+      "id": "eval-005",
+      "category": "ambiguity",
+      "expected_language": "fr",
+      "detected_language": "fr",
+      "language_ok": true,
+      "expected_kind": "clarification",
+      "actual_kind": "clarification",
+      "kind_ok": true,
+      "keyword_hits": "2/2",
+      "latency_ms": 0.12
+    },
+    {
+      "id": "eval-006",
+      "category": "ambiguity",
+      "expected_language": "ar",
+      "detected_language": "ar",
+      "language_ok": true,
+      "expected_kind": "clarification",
+      "actual_kind": "clarification",
+      "kind_ok": true,
+      "keyword_hits": "1/1",
+      "latency_ms": 0.102
+    },
+    {
+      "id": "eval-007",
+      "category": "darija_no_corpus",
+      "expected_language": "darija_lat",
+      "detected_language": "darija_lat",
+      "language_ok": true,
+      "expected_kind": "abstention",
+      "actual_kind": "abstention",
+      "kind_ok": true,
+      "keyword_hits": "0/0",
+      "latency_ms": 0.616
+    },
+    {
+      "id": "eval-008",
+      "category": "darija_no_corpus",
+      "expected_language": "darija_ar",
+      "detected_language": "darija_ar",
+      "language_ok": true,
+      "expected_kind": "abstention",
+      "actual_kind": "abstention",
+      "kind_ok": true,
+      "keyword_hits": "0/0",
+      "latency_ms": 0.635
+    }
+  ]
+}

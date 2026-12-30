@@ -1,0 +1,8 @@
+{"id": "eval-001", "question": "Bonjour", "language": "fr", "expected_kind": "answer", "expected_keywords": ["NARSA"], "category": "greeting"}
+{"id": "eval-002", "question": "Je veux changer mon permis de conduire", "language": "fr", "expected_kind": "clarification", "expected_keywords": ["Renouveler", "duplicata"], "category": "ambiguity"}
+{"id": "eval-003", "question": "Quelle est la météo demain à Rabat ?", "language": "fr", "expected_kind": "abstention", "expected_keywords": [], "category": "out_of_scope"}
+{"id": "eval-004", "question": "ما هو الطقس اليوم؟", "language": "ar", "expected_kind": "abstention", "expected_keywords": [], "category": "out_of_scope"}
+{"id": "eval-005", "question": "Comment renouveler mon permis ou demander un duplicata ?", "language": "fr", "expected_kind": "clarification", "expected_keywords": ["Renouveler", "duplicata"], "category": "ambiguity"}
+{"id": "eval-006", "question": "أريد تغيير رخصة السياقة", "language": "ar", "expected_kind": "clarification", "expected_keywords": ["تجديد"], "category": "ambiguity"}
+{"id": "eval-007", "question": "kifach njdded permi diali", "language": "darija_lat", "expected_kind": "abstention", "expected_keywords": [], "category": "darija_no_corpus"}
+{"id": "eval-008", "question": "شنو الوراق باش نجدد البيرمي؟", "language": "darija_ar", "expected_kind": "abstention", "expected_keywords": [], "category": "darija_no_corpus"}
