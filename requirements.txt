@@ -1,1 +1,10 @@
-fastapi>=0.110\nuvicorn[standard]>=0.27\npydantic>=2.6\npython-dotenv>=1.0\n
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+python-dotenv>=1.0
+numpy
+sentence-transformers
+transformers
+chromadb>=1.5,<2
+pypdf>=5.0
+pdfplumber>=0.11,<0.12

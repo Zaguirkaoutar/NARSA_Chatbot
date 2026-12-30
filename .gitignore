@@ -13,3 +13,12 @@ data/processed/*
 !data/processed/.gitkeep
 models/*
 !models/.gitkeep
+
+# Artefacts locaux du RAG et du suivi MLflow
+/data/validation_index/
+/mlflow.db
+/mlflow.db-*
+/mlruns/
+/mlartifacts/
+.env.*
+!.env.example
