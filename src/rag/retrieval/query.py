@@ -36,12 +36,16 @@ DARIJA_AR_MARKERS = re.compile(
 
 # General Moroccan Darija markers (Latin / Arabizi script).
 DARIJA_LAT_MARKERS = re.compile(
-    r"\b(?:chhal|ch7al|fin|kifach|kifash|chno|achno|shno|chkon|chkoun|3lach|"
+    r"\b(?:chhal|ch7al|kifach|kifash|chno|achno|shno|chkon|chkoun|3lach|"
     r"wa9tach|wqtach|bghit|brit|khassni|khasni|dial|dyal|bach|bash|kayn|kayna|"
     r"kaynin|ndir|nkhlss|nkhalles|njdded|njedded|nbddel|nbeddel|n7et|n7ot|nhot|"
     r"nrj3|nrje3|lpermi|permi|tsrq|tserq|tsr9|da3|dossie|noqat|no9at|lfahss|"
     r"fahss|tibi|chifor|chifour|tomobil|tonobil|wraq|lwraq|ktar|3ndo|3ndou|3am|"
     r"liya|wach|wash|ila|flous|flouss|taman|taman|kar|lkar|nssayb|nsayb)\b"
+)
+DARIJA_LAT_FIN_MARKER = re.compile(r"^fin\b")
+FRENCH_FIN_CONTEXT = re.compile(
+    r"\b(?:a\s+la|la|le|de|du|des|avant|apres)\s+fin\b|\bfin\s+(?:de|du|des)\b"
 )
 
 # General Darija (Arabic script) -> canonical French/MSA administrative & everyday equivalents.
@@ -327,7 +331,10 @@ def detect_query_language(question: str) -> QueryLanguage:
         if DARIJA_AR_MARKERS.search(normalized):
             return "darija_ar"
         return "ar"
-    if DARIJA_LAT_MARKERS.search(normalized):
+    if DARIJA_LAT_MARKERS.search(normalized) or (
+        DARIJA_LAT_FIN_MARKER.search(normalized)
+        and not FRENCH_FIN_CONTEXT.search(normalized)
+    ):
         return "darija_lat"
     return "fr"
 

@@ -270,7 +270,9 @@ def _retrieve(query: str) -> list[Chunk]:
         exact = exact_procedure_passages(query, chunks)
         if exact is not None:
             return exact[:4]
-    return retriever.search(query)
+    # The lexical-only path has no dense reranker; tolerate one unmatched
+    # conversational term while retaining a high evidence-coverage threshold.
+    return retriever.search(query, minimum_coverage=0.8)
 
 
 def answer(question: str, history=None) -> RagResult:

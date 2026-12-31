@@ -12,14 +12,19 @@ Squelette de projet inspiré de Cookiecutter Data Science et adapté au CPS N°2
 - Sécurité et protection des données personnelles.
 
 ## Installation sous Windows (VS Code)
-```bash
+```powershell
+Copy-Item .env.example .env
+# Remplir DATABASE_URL, POSTGRES_PASSWORD, ADMIN_JWT_SECRET et ADMIN_PASSWORD.
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
-uvicorn narsa_chatbot.api.main:app --reload
+python -m pip install -e ".[dev]"
+python -m narsa_chatbot.db.seed
+python -m uvicorn narsa_chatbot.api.main:app --reload
 ```
 Puis ouvrir http://127.0.0.1:8000/docs
+
+PostgreSQL doit être démarré et la base indiquée par `DATABASE_URL` doit exister avant le seed. Pour démarrer aussi PostgreSQL avec Docker, voir [docs/backend_api.md](docs/backend_api.md).
 
 ## Dossiers
 - `data/`: données brutes, intermédiaires et préparées.
@@ -30,10 +35,12 @@ Puis ouvrir http://127.0.0.1:8000/docs
 - `docs/`: cadrage, architecture, sécurité et tests.
 - `reports/`: résultats et analyses.
 
-**Important :** ce dossier est un squelette de démarrage, pas un chatbot terminé. Les réponses doivent être vérifiées à partir de sources officielles NARSA. Ne pas ajouter de données personnelles réelles. Les intégrations, modèles NLP, STT/TTS et mécanismes de sécurité restent à développer et valider.
+**Périmètre actuel :** le dépôt inclut une API FastAPI, une persistance PostgreSQL, l'authentification JWT/RBAC, un back-office, et un adaptateur vers le moteur RAG de Hajar. Le frontend conversationnel de Nawal reste dans `frontend/`. Les fonctions STT/TTS et d'autres objectifs CPS ne sont pas déclarés implémentés par ce périmètre. Les réponses doivent être vérifiées à partir de sources officielles NARSA; ne pas ajouter de données personnelles réelles.
+
+Voir [docs/backend_api.md](docs/backend_api.md) pour les endpoints, la configuration, Docker, le fonctionnement du RAG et les tests.
 
 ## Organisation de l'équipe
 - **Nawal (Frontend React)** : `frontend/` — interface conversationnelle, affichage des messages, FAQ interactive et feedback utilisateur.
 - **Hajar (IA & NLP)** : `src/narsa_chatbot/ai/`, `src/narsa_chatbot/nlp/`, `src/narsa_chatbot/knowledge_base/` — prétraitement, détection de langue, classification d'intentions, extraction d'entités, sélection de réponses et évaluation.
-- **Kawtar (Backend FastAPI)** : `src/narsa_chatbot/api/`, `src/narsa_chatbot/services/`, `src/narsa_chatbot/db/`, `src/narsa_chatbot/security/` — API FastAPI, routes, base de données, services backend et intégration du module IA.
+- **Kaoutar (Backend FastAPI)** : `src/narsa_chatbot/api/`, `src/narsa_chatbot/services/`, `src/narsa_chatbot/db/`, `src/narsa_chatbot/security/` — API FastAPI, routes, base de données, services backend et intégration du moteur RAG.
 - **Données communes** : `data/faq/` et `data/dataset/`.

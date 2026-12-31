@@ -22,7 +22,9 @@ def test_root_and_health_and_security_headers(client):
     body = health.json()
     assert body["status"] == "ok"
     assert body["database"]["status"] == "ok"
+    assert body["database"]["pooled"] is True
     assert body["ai_engine"]["status"] == "ok"
+    assert body["ai_engine"]["corpus_pdfs"] >= 10
 
 
 def test_session_lifecycle_and_chat_continuity(client, tracked_sessions):
@@ -139,6 +141,44 @@ def test_public_faq_only_returns_validated_entries(client, tracked_faqs):
     ids = [item["id"] for item in resp.json()]
     assert pub["id"] in ids
     assert draft["id"] not in ids
+
+
+def test_chat_returns_sourced_excerpt_from_real_pdf(client, tracked_sessions):
+    session = client.post("/sessions", json={"language": "fr", "consent": True})
+    assert session.status_code == 201
+    sid = session.json()["session_id"]
+    tracked_sessions.append(sid)
+
+    chat = client.post(
+        "/chat",
+        json={
+            "message": (
+                "Quel est le capital de points pendant la periode probatoire "
+                "des categories A1 A et B ?"
+            ),
+            "language": "fr",
+            "session_id": sid,
+        },
+    )
+    assert chat.status_code == 200
+    body = chat.json()
+    assert body["status"] == "success"
+    assert body["confident"] is True
+    assert body["sources"]
+    assert "Permis" in body["sources"][0]["document"]
+    assert "vingt" in body["answer"].casefold() or "20" in body["answer"]
+
+    missing = client.post(
+        "/chat",
+        json={
+            "message": "Quelle est la capitale de la Norvege ?",
+            "language": "fr",
+            "session_id": sid,
+        },
+    )
+    assert missing.status_code == 200
+    assert missing.json()["status"] == "fallback"
+    assert "Norvege" not in missing.json()["answer"]
 
 
 def test_conversation_erasure(client, tracked_sessions):

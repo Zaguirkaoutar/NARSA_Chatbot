@@ -28,6 +28,9 @@ def evaluate_rag_pipeline(
     from rag.retrieval.query import detect_query_language
     from rag.service import answer_turn
 
+    # Load the PDF corpus once before measuring, so p95 reflects steady-state retrieval.
+    answer_turn("Quelle est la météo demain à Rabat ?")
+
     records = [
         json.loads(line)
         for line in eval_dataset_path.read_text(encoding="utf-8").splitlines()
@@ -124,8 +127,10 @@ def evaluate_rag_pipeline(
         f"- **Latence moyenne / p50 / p95** : {mean_ms} ms / {p50_ms} ms / {p95_ms} ms",
         f"- **Quality gate** : {'PASS' if quality_gate_passed else 'FAIL'}",
         "",
-        "> Note : exécuté en mode extractif sans PDF dans `data/raw/`. "
-        "Le suivi MLflow reste géré séparément par Hajar.",
+        (
+            "> Note : évaluation extractive sur le corpus PDF présent dans `data/raw/`. "
+            "Le suivi MLflow reste géré séparément par Hajar."
+        ),
         "",
         "| ID | Catégorie | Langue (att./dét.) | Tour (att./obt.) | Mots-clés | Latence (ms) |",
         "|---|---|---|---|---|---|",

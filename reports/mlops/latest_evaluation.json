@@ -1,12 +1,12 @@
 {
-  "evaluated_at": "2026-12-30T21:43:47.078458+00:00",
+  "evaluated_at": "2026-12-31T21:00:15.325806+00:00",
   "total_samples": 8,
   "language_accuracy": 1.0,
   "turn_kind_accuracy": 1.0,
   "keyword_recall": 1.0,
-  "latency_mean_ms": 0.789,
-  "latency_p50_ms": 0.625,
-  "latency_p95_ms": 2.165,
+  "latency_mean_ms": 4.336,
+  "latency_p50_ms": 3.054,
+  "latency_p95_ms": 11.353,
   "quality_gate_passed": true,
   "thresholds": {
     "min_language_accuracy": 0.8,
@@ -23,7 +23,7 @@
       "actual_kind": "answer",
       "kind_ok": true,
       "keyword_hits": "1/1",
-      "latency_ms": 0.082
+      "latency_ms": 0.071
     },
     {
       "id": "eval-002",
@@ -35,7 +35,7 @@
       "actual_kind": "clarification",
       "kind_ok": true,
       "keyword_hits": "2/2",
-      "latency_ms": 2.545
+      "latency_ms": 2.186
     },
     {
       "id": "eval-003",
@@ -47,7 +47,7 @@
       "actual_kind": "abstention",
       "kind_ok": true,
       "keyword_hits": "0/0",
-      "latency_ms": 1.458
+      "latency_ms": 10.339
     },
     {
       "id": "eval-004",
@@ -59,7 +59,7 @@
       "actual_kind": "abstention",
       "kind_ok": true,
       "keyword_hits": "0/0",
-      "latency_ms": 0.757
+      "latency_ms": 5.836
     },
     {
       "id": "eval-005",
@@ -71,7 +71,7 @@
       "actual_kind": "clarification",
       "kind_ok": true,
       "keyword_hits": "2/2",
-      "latency_ms": 0.12
+      "latency_ms": 0.255
     },
     {
       "id": "eval-006",
@@ -83,7 +83,7 @@
       "actual_kind": "clarification",
       "kind_ok": true,
       "keyword_hits": "1/1",
-      "latency_ms": 0.102
+      "latency_ms": 0.176
     },
     {
       "id": "eval-007",
@@ -95,7 +95,7 @@
       "actual_kind": "abstention",
       "kind_ok": true,
       "keyword_hits": "0/0",
-      "latency_ms": 0.616
+      "latency_ms": 11.899
     },
     {
       "id": "eval-008",
@@ -107,7 +107,7 @@
       "actual_kind": "abstention",
       "kind_ok": true,
       "keyword_hits": "0/0",
-      "latency_ms": 0.635
+      "latency_ms": 3.923
     }
   ]
 }

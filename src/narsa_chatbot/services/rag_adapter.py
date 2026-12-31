@@ -132,9 +132,20 @@ def get_rag_health() -> dict[str, Any]:
             "corpus_pdfs": pdf_count,
             "vectorstore_configured": bool(chroma_dir),
         }
-    except Exception as exc:  # pragma: no cover - defensive runtime check
+    except (ImportError, OSError, ValueError) as exc:  # pragma: no cover
         logger.warning("RAG engine health probe failed: %s", type(exc).__name__)
         return {"status": "degraded", "mode": "unavailable", "corpus_pdfs": 0}
+
+
+def warm_rag_engine() -> None:
+    """Load the document corpus before the first user request."""
+    start = time.perf_counter()
+    modules = _load_rag_modules()
+    modules["answer_turn"]("Quelle est la météo demain à Rabat ?")
+    logger.info(
+        "RAG corpus initialized in %.2f ms",
+        (time.perf_counter() - start) * 1000,
+    )
 
 
 def _detect_mode(modules: dict[str, Any]) -> str:
@@ -178,7 +189,7 @@ def ask_rag_engine(
 
     try:
         modules = _load_rag_modules()
-    except Exception as exc:
+    except (ImportError, OSError, ValueError) as exc:
         elapsed = round((time.perf_counter() - start) * 1000, 2)
         logger.error("Failed to load RAG engine: %s", type(exc).__name__)
         return RagAdapterResult(

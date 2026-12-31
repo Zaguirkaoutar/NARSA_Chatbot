@@ -27,7 +27,7 @@ from narsa_chatbot.security.rate_limit import (
     RateLimitMiddleware,
     SlidingWindowRateLimiter,
 )
-from narsa_chatbot.services.rag_adapter import get_rag_health
+from narsa_chatbot.services.rag_adapter import get_rag_health, warm_rag_engine
 
 settings = get_settings()
 logging.basicConfig(
@@ -45,6 +45,7 @@ async def lifespan(_: FastAPI):
         ensure_admin_user()
     except DatabaseError as exc:
         logger.warning("Startup DB initialization skipped: %s", exc)
+    warm_rag_engine()
     yield
     close_db_pools()
 

@@ -43,6 +43,8 @@ Tables gérées de manière idempotente dans `src/narsa_chatbot/db/schema.sql` :
 - `faq_entries` : base FAQ administrable et validable.
 - `audit_logs` : traçabilité des actions d'administration sans données personnelles sensibles.
 
+Le schéma est appliqué de façon idempotente au démarrage; aucun gestionnaire de migrations versionnées (par exemple Alembic) n'est configuré. La base PostgreSQL elle-même doit déjà exister.
+
 ## 3. Endpoints API
 
 ### Publics
@@ -66,6 +68,8 @@ Tables gérées de manière idempotente dans `src/narsa_chatbot/db/schema.sql` :
 | `POST` | `/auth/login` | Connexion et émission d'un jeton JWT Bearer |
 | `GET` | `/auth/me` | Profil de l'utilisateur connecté |
 | `GET` | `/auth/conversations` | Conversations de l'utilisateur connecté |
+
+Les JWT sont des jetons d'accès sans état : aucune route de logout, de refresh ou de révocation côté serveur n'est implémentée. Le client doit supprimer son jeton; celui-ci expire selon `ADMIN_JWT_EXPIRE_MINUTES`.
 
 ### Back-office Admin (protégés JWT + RBAC)
 | Méthode | Route | Rôle requis | Description |
@@ -98,16 +102,53 @@ Les fichiers de Nawal (`App.jsx`, `ChatBox.jsx`, `FaqSection.jsx`, `FeedbackBox.
 
 ## 6. Démarrage
 
-```bash
-# Backend
-uvicorn narsa_chatbot.api.main:app --reload
+### Windows PowerShell avec PostgreSQL local
 
-# Initialisation schéma + admin (variables dans .env)
+Depuis la racine du dépôt, créer `.env` depuis le modèle, remplir les secrets vides et configurer `DATABASE_URL`. PostgreSQL doit tourner et la base nommée dans `DATABASE_URL` doit déjà exister.
+
+```powershell
+Copy-Item .env.example .env
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
 python -m narsa_chatbot.db.seed
-
-# Tests + couverture
-pytest --cov=src/narsa_chatbot --cov-report=term-missing
-
-# Pipeline MLOps complémentaire (sans toucher au MLflow de Hajar)
-python mlops/run_pipeline.py --step all
+python -m uvicorn narsa_chatbot.api.main:app --reload
 ```
+
+Dans un autre terminal PowerShell, lancer le frontend :
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Puis ouvrir `http://localhost:5173/` (chat) ou `http://localhost:5173/admin.html` (back-office). Le frontend utilise l'API à `http://127.0.0.1:8000` par défaut; `VITE_API_BASE_URL` permet de la remplacer.
+
+Le rate limiter est en mémoire et s'applique par processus; pour plusieurs workers ou réplicas, il ne constitue pas une limite globale.
+
+Commandes de validation depuis la racine :
+
+```powershell
+python -m pytest
+python mlops/run_pipeline.py --step eval
+```
+
+## 7. Déploiement
+
+`Dockerfile` et `docker-compose.yml` lancent PostgreSQL 17 et l'API. L'image contient les PDF de `data/raw/`, tourne avec un utilisateur non privilégié et attend que PostgreSQL soit prêt. Les ports Docker sont limités à la machine locale. Compose exige `POSTGRES_PASSWORD`, `ADMIN_JWT_SECRET` et `ADMIN_PASSWORD`; aucune valeur secrète par défaut n'est utilisée. `POSTGRES_PASSWORD` est incorporé dans l'URI PostgreSQL : choisissez un secret URL-safe (par exemple généré avec `secrets.token_urlsafe`).
+
+```bash
+# Depuis la racine du dépôt, créer .env à partir du modèle puis remplir les secrets vides.
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+Générez des secrets pour `.env` sous PowerShell avec :
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+L'API écoute alors sur http://127.0.0.1:8000. Le schéma est appliqué au démarrage par `init_db()` et le corpus est préchargé avant d'accepter les requêtes. Vérifiez `http://127.0.0.1:8000/health`; `docker compose down` conserve le volume PostgreSQL, tandis que `docker compose down -v` le supprime.

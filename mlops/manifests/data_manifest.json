@@ -1,11 +1,62 @@
 {
-  "generated_at": "2026-12-30T21:43:45.899706+00:00",
+  "generated_at": "2026-12-31T20:59:44.947142+00:00",
   "pipeline_version": "1.0.0",
   "random_seed": 42,
   "corpus": {
     "directory": "data/raw",
-    "pdf_count": 0,
-    "files": []
+    "pdf_count": 10,
+    "files": [
+      {
+        "path": "data/raw/Conducteurs âgés de plus de 65 ans.pdf",
+        "size_bytes": 43976,
+        "sha256": "863fd7d18b3eb19b4c1cf72d7bcbd3f456e785d872b6da6774d01e8ef9fe31af"
+      },
+      {
+        "path": "data/raw/Contrôle technique.pdf",
+        "size_bytes": 48358,
+        "sha256": "fb4f58e798a15e86c538550aca214cd9ac046b9326bce7de7e215fb5c141f865"
+      },
+      {
+        "path": "data/raw/Conversion du brevet militaire en permis de conduire.pdf",
+        "size_bytes": 44428,
+        "sha256": "c94bd4762b512073bb05bad713b8fa24c70766abb691f3aa3e881345c0ab6417"
+      },
+      {
+        "path": "data/raw/Duplicata de mon permis de conduire.pdf",
+        "size_bytes": 45276,
+        "sha256": "1640e83a008bdbc01d2dacb3649bafc67f00c3994b3b2813752dfe7cbb75854e"
+      },
+      {
+        "path": "data/raw/Echange de mon permis de conduire étranger.pdf",
+        "size_bytes": 52673,
+        "sha256": "5fe9f3cd464d3e7f0e5f46d159adb4e131098aa24e0e5b7d29347c36c36cffca"
+      },
+      {
+        "path": "data/raw/Echange de mon permis de conduire.pdf",
+        "size_bytes": 47613,
+        "sha256": "c5d19fcfd603906758b7b194cde4fd00a44343a17c1bfa9ed7b962295d449e86"
+      },
+      {
+        "path": "data/raw/Extension de la catégorie du permis de conduire aux autres catégories.pdf",
+        "size_bytes": 51994,
+        "sha256": "79cada99c583f5c49a78df5c8dbd50faa738c4a952000447f7e5fd0dbf0c7bbb"
+      },
+      {
+        "path": "data/raw/Homologation des véhicules.pdf",
+        "size_bytes": 47545,
+        "sha256": "935648a16d98314b8cbbfad98e09af0593fc808ea9ae1439a4a8570555053adb"
+      },
+      {
+        "path": "data/raw/Obtention de mon permis de conduire (1ère fois).pdf",
+        "size_bytes": 57492,
+        "sha256": "613236eadda6b226dec5a1018516f523ffcf6929e1ab691ed11c781a008a0f0e"
+      },
+      {
+        "path": "data/raw/Permis à points.pdf",
+        "size_bytes": 54202,
+        "sha256": "bedc6258c6b5c5695b9039310ccc4d795259c1bdd7f5b661aa0b54672c30e53d"
+      }
+    ]
   },
   "eval_dataset": {
     "path": "data/dataset/narsa_eval_sample.jsonl",

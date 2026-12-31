@@ -84,3 +84,24 @@ Après ajout d'un pool thread-safe (`_SimpleConnectionPool` dans `src/narsa_chat
 | **baseline_5u** | 959.1 | **89.5** | 4.43 | **32.44** | 0.0% | **0.0%** |
 | **load_20u** | 3560.0 | **44.8** | 5.04 | **51.06** | 0.0% | **0.0%** |
 | **rampup_50u** | 8649.4 | **36.5** | 5.38 | **54.27** | 29.0% | **0.0%** |
+
+## Validation complémentaire exécutée le 2026-12-31
+
+JMeter 5.6.3 a exécuté le plan API contre Uvicorn et PostgreSQL réels sur un port local éphémère : 20 utilisateurs, ramp-up de 10 s, 3 boucles. Le rate limit a été réglé à 10 000 requêtes/minute uniquement pour ce processus de test afin de mesurer la capacité de l'API sans déclencher la limite applicative normale.
+
+| Requêtes | Erreurs | Codes HTTP | Durée (s) | Throughput (req/s) | Moy. (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) |
+|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 480 | 0 (0 %) | 200: 420, 201: 60 | 9.58 | 50.13 | 38.7 | 12.0 | 146.3 | 351.2 | 893 |
+
+| Endpoint | Requêtes | Erreurs | Moy. (ms) | p95 (ms) | Max (ms) |
+|---|---:|---:|---:|---:|---:|
+| Health | 60 | 0 | 44.9 | 91.3 | 893 |
+| Création de session | 60 | 0 | 34.2 | 76.4 | 550 |
+| Chat (salutation) | 60 | 0 | 84.6 | 180.1 | 305 |
+| Chat (clarification) | 60 | 0 | 82.8 | 218.4 | 293 |
+| Historique | 60 | 0 | 21.1 | 57.9 | 367 |
+| Feedback | 60 | 0 | 18.2 | 26.7 | 347 |
+| FAQ | 60 | 0 | 10.8 | 20.3 | 39 |
+| Suppression conversation | 60 | 0 | 12.6 | 22.1 | 43 |
+
+Les échantillons bruts sont dans [`validation_20261231/results.jtl`](validation_20261231/results.jtl).
