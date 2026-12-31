@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Literal
+from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
 from narsa_chatbot.db.database import db_session
 from narsa_chatbot.db.models import (
     AuditLogRecord,
+    AuthTokenRecord,
     ConversationRecord,
     FaqRecord,
     FeedbackRecord,
@@ -128,6 +130,169 @@ def touch_user_last_login(user_id: int, *, database_url: str | None = None) -> N
             "UPDATE users SET last_login_at = %s, updated_at = %s WHERE id = %s",
             (_utcnow_naive(), _utcnow_naive(), user_id),
         )
+
+
+def _insert_auth_token(cur: Any, token: AuthTokenRecord) -> None:
+    cur.execute(
+        """
+        INSERT INTO auth_tokens
+            (jti, family_id, user_id, token_type, issued_at, expires_at)
+        VALUES (%s, %s, %s, %s, %s, %s)
+        """,
+        (
+            token.jti,
+            token.family_id,
+            token.user_id,
+            token.token_type,
+            token.issued_at,
+            token.expires_at,
+        ),
+    )
+
+
+def _validate_auth_token_pair(tokens: tuple[AuthTokenRecord, AuthTokenRecord]) -> None:
+    access_token, refresh_token = tokens
+    if (
+        access_token.token_type != "access"
+        or refresh_token.token_type != "refresh"
+        or access_token.user_id != refresh_token.user_id
+        or access_token.family_id != refresh_token.family_id
+    ):
+        raise ValueError("La paire de jetons d'authentification est invalide.")
+
+
+def create_auth_token_pair(
+    tokens: tuple[AuthTokenRecord, AuthTokenRecord],
+    *,
+    database_url: str | None = None,
+) -> None:
+    """Persist a newly issued access/refresh pair for an active user."""
+    _validate_auth_token_pair(tokens)
+    with db_session(database_url) as conn, conn.cursor() as cur:
+        cur.execute("SELECT is_active FROM users WHERE id = %s FOR SHARE", (tokens[0].user_id,))
+        user = cur.fetchone()
+        if user is None or not user[0]:
+            raise ValueError("Compte introuvable ou désactivé.")
+        for token in tokens:
+            _insert_auth_token(cur, token)
+
+
+def get_active_auth_token(
+    jti: UUID, *, database_url: str | None = None
+) -> dict[str, Any] | None:
+    """Return unrevoked, unexpired token metadata for access-token validation."""
+    with db_session(database_url) as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT user_id, family_id, token_type
+            FROM auth_tokens
+            WHERE jti = %s
+              AND revoked_at IS NULL
+              AND expires_at > CURRENT_TIMESTAMP
+            """,
+            (jti,),
+        )
+        row = cur.fetchone()
+    if row is None:
+        return None
+    return {"user_id": row[0], "family_id": row[1], "token_type": row[2]}
+
+
+def revoke_auth_token_family(
+    family_id: UUID,
+    user_id: int,
+    *,
+    database_url: str | None = None,
+) -> int:
+    """Revoke all active access and refresh tokens in one authenticated session."""
+    with db_session(database_url) as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE auth_tokens
+            SET revoked_at = CURRENT_TIMESTAMP
+            WHERE family_id = %s AND user_id = %s AND revoked_at IS NULL
+            """,
+            (family_id, user_id),
+        )
+        return cur.rowcount
+
+
+def rotate_refresh_token_pair(
+    old_jti: UUID,
+    user_id: int,
+    family_id: UUID,
+    tokens: tuple[AuthTokenRecord, AuthTokenRecord],
+    *,
+    database_url: str | None = None,
+) -> Literal["rotated", "invalid", "replayed", "inactive"]:
+    """Atomically rotate a refresh token; replay revokes its complete token family."""
+    _validate_auth_token_pair(tokens)
+    if any(
+        token.user_id != user_id or token.family_id != family_id for token in tokens
+    ):
+        raise ValueError("La paire de jetons ne correspond pas à la famille.")
+
+    with db_session(database_url) as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT user_id, family_id, token_type, revoked_at,
+                   expires_at <= CURRENT_TIMESTAMP
+            FROM auth_tokens
+            WHERE jti = %s
+            FOR UPDATE
+            """,
+            (old_jti,),
+        )
+        old_token = cur.fetchone()
+        if (
+            old_token is None
+            or old_token[0] != user_id
+            or old_token[1] != family_id
+            or old_token[2] != "refresh"
+        ):
+            return "invalid"
+
+        if old_token[3] is not None:
+            cur.execute(
+                """
+                UPDATE auth_tokens
+                SET revoked_at = CURRENT_TIMESTAMP
+                WHERE family_id = %s AND user_id = %s AND revoked_at IS NULL
+                """,
+                (family_id, user_id),
+            )
+            return "replayed"
+        if old_token[4]:
+            return "invalid"
+
+        cur.execute("SELECT is_active FROM users WHERE id = %s FOR SHARE", (user_id,))
+        user = cur.fetchone()
+        if user is None or not user[0]:
+            cur.execute(
+                """
+                UPDATE auth_tokens
+                SET revoked_at = CURRENT_TIMESTAMP
+                WHERE family_id = %s AND user_id = %s AND revoked_at IS NULL
+                """,
+                (family_id, user_id),
+            )
+            return "inactive"
+
+        cur.execute(
+            """
+            UPDATE auth_tokens
+            SET revoked_at = CURRENT_TIMESTAMP
+            WHERE family_id = %s AND user_id = %s AND revoked_at IS NULL
+            """,
+            (family_id, user_id),
+        )
+        for token in tokens:
+            _insert_auth_token(cur, token)
+        cur.execute(
+            "UPDATE auth_tokens SET replaced_by_jti = %s WHERE jti = %s",
+            (tokens[1].jti, old_jti),
+        )
+        return "rotated"
 
 
 def list_users(

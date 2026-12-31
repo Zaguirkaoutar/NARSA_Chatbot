@@ -10,12 +10,14 @@ src/narsa_chatbot/
 ├── api/
 │   ├── main.py               # App FastAPI, lifespan, CORS, sécurité, logs, erreurs
 │   ├── routes.py             # API publique (sessions, chat, historique, feedback, FAQ)
-│   ├── auth_routes.py        # Authentification JWT (register, login, me, mes conversations)
+│   ├── auth_routes.py        # Authentification JWT (register, login, refresh, logout, me)
 │   ├── admin_routes.py       # API back-office protégée (admin / supervisor)
 │   └── schemas.py            # Schémas Pydantic v2 et validation stricte
 ├── db/
 │   ├── schema.sql            # DDL PostgreSQL idempotent (préserve les tables existantes)
 │   ├── database.py           # Connexions transactionnelles psycopg + healthcheck
+│   ├── migrations.py         # Migrations transactionnelles et versionnées
+│   ├── migrations/           # Migrations SQL incrémentales
 │   ├── models.py             # Dataclasses métier
 │   ├── repository.py         # CRUD paramétré, filtres, pagination, statistiques
 │   └── seed.py               # Initialisation sécurisée du compte admin via .env
@@ -42,8 +44,10 @@ Tables gérées de manière idempotente dans `src/narsa_chatbot/db/schema.sql` :
 - `feedbacks` *(existante, enrichie sans perte de données)* : note 1–5, commentaire, sentiment, lien message/utilisateur optionnel.
 - `faq_entries` : base FAQ administrable et validable.
 - `audit_logs` : traçabilité des actions d'administration sans données personnelles sensibles.
+- `auth_tokens` : identifiants JWT persistés, révocation et rotation des familles de jetons.
+- `schema_migrations` : versions et checksums des migrations appliquées.
 
-Le schéma est appliqué de façon idempotente au démarrage; aucun gestionnaire de migrations versionnées (par exemple Alembic) n'est configuré. La base PostgreSQL elle-même doit déjà exister.
+`init_db()` applique une migration de base `0001_initial_schema` (le `schema.sql` historique, conservé immuable), puis les scripts SQL numérotés de `src/narsa_chatbot/db/migrations/`. Chaque migration et son checksum sont enregistrés dans la même transaction; un verrou advisory PostgreSQL évite les exécutions concurrentes. Une migration déjà appliquée ne doit pas être modifiée : ajouter une nouvelle migration pour tout changement de schéma. Les ajouts sont compatibles avec les données existantes; la base PostgreSQL elle-même doit déjà exister.
 
 ## 3. Endpoints API
 
@@ -65,11 +69,13 @@ Le schéma est appliqué de façon idempotente au démarrage; aucun gestionnaire
 | Méthode | Route | Description |
 |---|---|---|
 | `POST` | `/auth/register` | Création d'un compte usager (`role=user`) |
-| `POST` | `/auth/login` | Connexion et émission d'un jeton JWT Bearer |
+| `POST` | `/auth/login` | Connexion et émission d'un jeton d'accès et d'un jeton de renouvellement |
+| `POST` | `/auth/refresh` | Rotation atomique du jeton de renouvellement |
+| `POST` | `/auth/logout` | Révocation de la famille liée au jeton d'accès |
 | `GET` | `/auth/me` | Profil de l'utilisateur connecté |
 | `GET` | `/auth/conversations` | Conversations de l'utilisateur connecté |
 
-Les JWT sont des jetons d'accès sans état : aucune route de logout, de refresh ou de révocation côté serveur n'est implémentée. Le client doit supprimer son jeton; celui-ci expire selon `ADMIN_JWT_EXPIRE_MINUTES`.
+Les jetons HS256 portent un `jti` et un identifiant de famille vérifiés contre `auth_tokens` à chaque requête protégée. Le logout révoque immédiatement tous les jetons de la famille. Le refresh consomme le jeton courant et en émet un nouveau; la réutilisation d'un ancien jeton révoque toute la famille. L'accès expire selon `ADMIN_JWT_EXPIRE_MINUTES` (120 par défaut); la durée maximale de la famille de renouvellement est `ADMIN_REFRESH_TOKEN_EXPIRE_DAYS` (7 jours par défaut). Seul le `jti` et les métadonnées nécessaires sont persistés, jamais le jeton secret lui-même.
 
 ### Back-office Admin (protégés JWT + RBAC)
 | Méthode | Route | Rôle requis | Description |
@@ -152,3 +158,5 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 L'API écoute alors sur http://127.0.0.1:8000. Le schéma est appliqué au démarrage par `init_db()` et le corpus est préchargé avant d'accepter les requêtes. Vérifiez `http://127.0.0.1:8000/health`; `docker compose down` conserve le volume PostgreSQL, tandis que `docker compose down -v` le supprime.
+
+Sous Windows, Docker Desktop dépend du noyau WSL2. Si le moteur reste en démarrage, vérifiez `wsl --status`; si le noyau manque, exécutez `wsl --update`, relancez Docker Desktop puis vérifiez `docker info`. Évitez `docker compose down -v` si les données PostgreSQL doivent être conservées.

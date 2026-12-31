@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
+from uuid import UUID
 
 
 @dataclass
@@ -17,6 +18,18 @@ class UserRecord:
     role: str = "user"
     is_active: bool = True
     consent_given: bool = False
+
+
+@dataclass(frozen=True)
+class AuthTokenRecord:
+    """Persisted JWT metadata used for revocation and refresh rotation."""
+
+    jti: UUID
+    family_id: UUID
+    user_id: int
+    token_type: str
+    issued_at: datetime
+    expires_at: datetime
 
 
 @dataclass

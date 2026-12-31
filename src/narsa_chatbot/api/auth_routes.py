@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -10,6 +11,7 @@ from narsa_chatbot.api.schemas import (
     AuthTokenResponse,
     LoginRequest,
     PaginatedResponse,
+    RefreshTokenRequest,
     RegisterRequest,
     UserResponse,
 )
@@ -18,12 +20,15 @@ from narsa_chatbot.db.repository import (
     create_user,
     get_user_by_username_or_email,
     list_conversations,
+    revoke_auth_token_family,
     touch_user_last_login,
 )
 from narsa_chatbot.security.auth import (
-    create_access_token,
+    get_current_token_payload,
     get_current_user,
     hash_password,
+    issue_token_pair,
+    refresh_token_pair,
     verify_password,
 )
 
@@ -46,8 +51,7 @@ def register(request: RegisterRequest):
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    token = create_access_token(user)
-    return {"access_token": token, "token_type": "bearer", "user": user}
+    return issue_token_pair(user)
 
 
 @router.post("/login", response_model=AuthTokenResponse)
@@ -72,8 +76,26 @@ def login(request: LoginRequest):
         )
     touch_user_last_login(user_with_pw["id"])
     user = {k: v for k, v in user_with_pw.items() if k != "password_hash"}
-    token = create_access_token(user)
-    return {"access_token": token, "token_type": "bearer", "user": user}
+    return issue_token_pair(user)
+
+
+@router.post("/refresh", response_model=AuthTokenResponse)
+def refresh(request: RefreshTokenRequest):
+    """Rotate a refresh token and revoke its predecessor."""
+    return refresh_token_pair(request.refresh_token)
+
+
+@router.post("/logout")
+def logout(
+    current_user: dict[str, Any] = Depends(get_current_user),
+    token_payload: dict[str, Any] = Depends(get_current_token_payload),
+):
+    """Revoke the authenticated access token and its complete token family."""
+    revoke_auth_token_family(
+        UUID(token_payload["family_id"]),
+        current_user["id"],
+    )
+    return {"message": "Déconnexion réussie."}
 
 
 @router.get("/me", response_model=UserResponse)

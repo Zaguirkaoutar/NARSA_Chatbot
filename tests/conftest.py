@@ -22,7 +22,7 @@ from narsa_chatbot.api.main import app
 from narsa_chatbot.db.database import db_session, init_db
 from narsa_chatbot.db.models import UserRecord
 from narsa_chatbot.db.repository import create_user
-from narsa_chatbot.security.auth import create_access_token, hash_password
+from narsa_chatbot.security.auth import hash_password, issue_token_pair
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -84,7 +84,7 @@ def make_user():
             )
         )
         created_ids.append(user["id"])
-        token = create_access_token(user)
+        token = issue_token_pair(user)["access_token"]
         return user, token, password
 
     yield _create

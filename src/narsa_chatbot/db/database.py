@@ -168,11 +168,11 @@ def db_session(database_url: str | None = None) -> Iterator[Connection]:
 
 
 def init_db(database_url: str | None = None) -> None:
-    """Apply the idempotent SQL schema while preserving existing data."""
-    sql = SCHEMA_PATH.read_text(encoding="utf-8")
-    with db_session(database_url) as conn, conn.cursor() as cur:
-        cur.execute(sql)
-    logger.info("PostgreSQL schema initialized successfully.")
+    """Apply versioned schema migrations while preserving existing data."""
+    from narsa_chatbot.db.migrations import apply_migrations
+
+    apply_migrations(database_url)
+    logger.info("PostgreSQL schema migrations are up to date.")
 
 
 def check_db_health(database_url: str | None = None) -> dict[str, object]:

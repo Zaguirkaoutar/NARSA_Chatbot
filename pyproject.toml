@@ -29,6 +29,9 @@ semantic = ["sentence-transformers", "transformers", "chromadb>=1.5,<2"]
 where = ["src"]
 include = ["narsa_chatbot", "narsa_chatbot.*", "rag", "rag.*"]
 
+[tool.setuptools.package-data]
+narsa_chatbot = ["db/*.sql", "db/migrations/*.sql"]
+
 [tool.black]
 line-length = 88
 target-version = ["py310"]

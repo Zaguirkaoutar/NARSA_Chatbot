@@ -27,6 +27,8 @@ def test_register_login_and_me(client):
     assert reg.status_code == 201
     user_id = reg.json()["user"]["id"]
     assert reg.json()["user"]["role"] == "user"
+    assert reg.json()["refresh_token"]
+    assert reg.json()["expires_in"] > 0
 
     try:
         # Duplicate register must conflict.
@@ -61,6 +63,76 @@ def test_register_login_and_me(client):
     finally:
         with db_session() as conn, conn.cursor() as cur:
             cur.execute("DELETE FROM users WHERE id = %s", (user_id,))
+
+
+def test_refresh_rotates_tokens_and_replay_revokes_family(client, make_user):
+    user, _, password = make_user("user")
+    login = client.post(
+        "/auth/login",
+        json={"identifier": user["username"], "password": password},
+    )
+    assert login.status_code == 200
+    original = login.json()
+
+    refreshed = client.post(
+        "/auth/refresh", json={"refresh_token": original["refresh_token"]}
+    )
+    assert refreshed.status_code == 200
+    rotated = refreshed.json()
+    assert rotated["refresh_token"] != original["refresh_token"]
+    assert (
+        client.get(
+            "/auth/me",
+            headers={"Authorization": f"Bearer {rotated['access_token']}"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.get(
+            "/auth/me",
+            headers={"Authorization": f"Bearer {original['access_token']}"},
+        ).status_code
+        == 401
+    )
+
+    replay = client.post(
+        "/auth/refresh", json={"refresh_token": original["refresh_token"]}
+    )
+    assert replay.status_code == 401
+    assert (
+        client.get(
+            "/auth/me",
+            headers={"Authorization": f"Bearer {rotated['access_token']}"},
+        ).status_code
+        == 401
+    )
+
+
+def test_logout_revokes_access_and_refresh_tokens(client, make_user):
+    user, _, password = make_user("user")
+    login = client.post(
+        "/auth/login",
+        json={"identifier": user["username"], "password": password},
+    )
+    tokens = login.json()
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+
+    assert client.post("/auth/logout", headers=headers).status_code == 200
+    assert client.get("/auth/me", headers=headers).status_code == 401
+    assert (
+        client.post(
+            "/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
+        ).status_code
+        == 401
+    )
+
+
+def test_refresh_rejects_access_token(client, make_user):
+    _, access_token, _ = make_user("user")
+    response = client.post(
+        "/auth/refresh", json={"refresh_token": access_token}
+    )
+    assert response.status_code == 401
 
 
 def test_admin_endpoints_reject_unauthorized_and_non_admin(client, make_user):

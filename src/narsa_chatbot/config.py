@@ -55,6 +55,7 @@ class Settings:
     rate_limit_per_minute: int = 120
     admin_jwt_secret: str = field(default="", repr=False)
     admin_jwt_expire_minutes: int = 120
+    admin_refresh_token_expire_days: int = 7
     admin_username: str = "admin"
     admin_email: str = "admin@narsa.local"
     admin_password: str = field(default="", repr=False)
@@ -94,6 +95,9 @@ def get_settings() -> Settings:
         admin_jwt_secret=jwt_secret,
         admin_jwt_expire_minutes=_parse_int(
             "ADMIN_JWT_EXPIRE_MINUTES", 120, minimum=5
+        ),
+        admin_refresh_token_expire_days=_parse_int(
+            "ADMIN_REFRESH_TOKEN_EXPIRE_DAYS", 7, minimum=1
         ),
         admin_username=os.getenv("ADMIN_USERNAME", "admin").strip(),
         admin_email=os.getenv("ADMIN_EMAIL", "admin@narsa.local").strip(),
