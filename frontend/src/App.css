@@ -1,17 +1,76 @@
-:root {
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #1f2937;
-  background-color: #f8fafc;
+﻿*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f6f8ff;color:#173464;font:16px/1.5 "Segoe UI",sans-serif}
+.wrap{width:min(1120px,88%);margin:auto}
+header{background:linear-gradient(90deg,#1e3a5cff 5%,#1e3a5cef 26%,#18396588 51%,transparent 85%),url(./bridge.png) 60% center/cover;color:white}
+nav,footer div,.bar,form div,dialog form{display:flex;align-items:center;gap:12px}
+nav{height:94px;gap:4%;font-size:14px;font-weight:600}
+nav>a:first-child,footer img{margin-right:auto}
+img{display:block;width:168px;border-radius:6px}
+a{color:inherit;text-decoration:none}
+button,.outline{display:inline-block;border:0;border-radius:12px;padding:14px 22px;background:#324cba;color:white;font:600 15px "Segoe UI",sans-serif;cursor:pointer;transition:.24s}
+button:hover,.outline:hover{transform:translateY(-3px);box-shadow:0 8px 22px #10225833}
+.yellow{background:linear-gradient(110deg,#ffdc48,#fff695);color:#142e56}
+nav .yellow{padding:11px 18px}
+nav a:hover,nav summary:hover,em{color:#ffea75;font-style:normal}
+summary{cursor:pointer}
+nav summary{list-style:none}
+nav details{position:relative}
+aside{position:absolute;top:35px;left:-30px;width:218px;padding:10px;background:white;border-radius:16px;z-index:2;box-shadow:0 10px 30px #0013;animation:enter .24s}
+aside button{background:white;color:#264698;text-align:left;width:100%;padding:12px}
+article{padding:clamp(55px,6vw,110px) 0 144px;animation:enter .65s ease-out}
+h1{font-size:clamp(34px,4.2vw,64px);line-height:1.1;letter-spacing:-.04em;margin:0}
+article p{font-size:clamp(17px,1.6vw,23px);margin:18px 0 30px}
+.outline{border:1px solid #ffffffaa;background:#18345866;margin-left:14px;padding:13px 22px}
+.search{margin:-67px auto 0;background:white;position:relative;border-radius:21px;box-shadow:0 16px 44px #223a871c;padding:22px 30px 28px;max-width:970px}
+label{display:block;text-align:center;font-size:19px;font-weight:650;margin-bottom:15px}
+input{min-width:0;flex:1;background:#f4f6fc;border:1px solid #dee5f4;border-radius:12px;font:inherit;padding:15px;color:inherit}
+.search button{font-size:20px;width:56px;padding:14px}
+h2{text-align:center;color:#26469e;font-size:clamp(27px,2.6vw,38px);line-height:1.2;margin:52px 0 32px}
+#services:after{content:"";display:block;margin:12px auto;width:56px;height:4px;background:#ffd331}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.grid button{background:white;color:#284499;text-align:left;box-shadow:0 6px 26px #20388910;padding:23px;border-radius:18px;font-size:19px}
+.grid button:hover,.grid button:focus-visible{background:#2446a6;color:white}
+svg{display:block;background:#edf1ff;color:#3157bd;width:50px;padding:12px;border-radius:50%;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;margin-bottom:18px}
+small{display:block;font-size:14px;font-weight:400;margin:7px 0;color:inherit}
+#faq{margin:70px 0;background:linear-gradient(110deg,#faf5eb,#e2e7ff);border-radius:24px;padding:6%;display:grid;grid-template-columns:4fr 6fr;gap:32px}
+#faq h2{text-align:left;margin:0 0 24px;color:#192538}
+span{color:#0036ac}
+#faq button{background:linear-gradient(120deg,#201e52,#5045ee)}
+#faq details{padding:19px 0;border-bottom:1px solid #cad2ec}
+#faq summary{font-weight:650}
+footer,.bar{background:#1e3a5c;color:white;padding:24px 0}
+footer div{flex-wrap:wrap;font-size:14px}
+dialog{padding:0;border:none;border-radius:22px;width:min(530px,94vw);color:inherit}
+dialog[open]{animation:enter .3s}
+dialog::backdrop{background:#08193999;backdrop-filter:blur(5px)}
+.bar{padding:12px 22px;justify-content:space-between;font-weight:bold}
+.bar button{font-size:24px;background:none;padding:4px}
+dialog section{height:min(54dvh,470px);overflow:auto;padding:18px}
+dialog p{background:#eff3ff;border-radius:15px;padding:14px;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap;animation:enter .25s}
+.mine{margin-left:auto;background:#304cb4;color:white}
+small button{margin-left:6px;padding:6px 11px}
+dialog form{padding:15px}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}header{background-position:65% center}}
+@media(max-width:680px){
+.wrap{width:91%}
+nav{height:74px;gap:12px;font-size:13px}
+.home{display:none}
+img{width:108px}
+nav .yellow{font-size:12px;padding:10px}
+aside{left:auto;right:-78px}
+article{padding:80px 0 120px;text-shadow:0 2px 10px #00183b}
+header{background-image:linear-gradient(90deg,#193859fa,#142e5377),url(./bridge.png);background-position:71% center}
+article button,.outline{padding:12px 10px;font-size:13px;margin:4px 5px 0 0}
+.search{padding:18px 12px}
+label{font-size:17px}
+input{padding:14px 9px}
+.grid{gap:10px}
+.grid button{padding:14px;font-size:16px}
+#faq{grid-template-columns:1fr;margin:42px 0}
+footer div{flex-direction:column}
+footer img{margin:auto}
 }
-
-body {
-  margin: 0;
-  padding: 0;
-}
-
-.app-container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1.5rem;
-}
-
+@media(max-width:380px){nav>a[href="#faq"]{display:none}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
