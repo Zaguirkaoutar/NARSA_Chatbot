@@ -16,9 +16,11 @@ export default forwardRef(function ChatBox(_,ref){
    let reply
    try{
     const data=await sendChatMessage(text)
-    if(data.status!=="not_configured")reply=data.answer
+    if(data.status!=="not_configured"&&data.answer){
+     reply={text:data.answer,sources:data.sources??[]}
+    }
    }catch{/* Local guidance remains available offline. */}
-   setItems(old=>[...old,{text:reply||guide(text),local:!reply}])
+   setItems(old=>[...old,reply??{text:guide(text),local:true}])
    setBusy(false)
  }
  useImperativeHandle(ref,()=>({open(q){
@@ -30,7 +32,15 @@ export default forwardRef(function ChatBox(_,ref){
  return <dialog ref={modal} aria-label="NARSA AI Assistant">
  <div className="bar">NARSA AI Assistant<button aria-label="Fermer" onClick={()=>modal.current.close()}>×</button></div>
  <section ref={log} role="log"><p>Bonjour ! Quelle démarche souhaitez-vous effectuer ?</p>
- {items.map(({text,user,local},i)=><div key={i}><p className={user?"mine":""}>{local&&<b>Guide local · Démo<br/></b>}{text}</p>{!user&&<FeedbackBox/>}</div>)}
+ {items.map(({text,user,local,sources},i)=><div key={i}>
+  <p className={user?"mine":""}>{local&&<b>Guide local · Démo<br/></b>}{text}</p>
+  {sources?.length>0&&<ul className="chat-sources" aria-label="Sources">
+   {sources.map(({document,page_start,page_end,chunk_id})=><li key={chunk_id}>
+    {document} · {page_start===page_end ? `p. ${page_start}` : `pp. ${page_start}–${page_end}`}
+   </li>)}
+  </ul>}
+  {!user&&<FeedbackBox/>}
+ </div>)}
  {busy&&<p>Recherche en cours…</p>}</section>
  <form onSubmit={e=>{e.preventDefault();send(field.current.value.trim());field.current.value=""}}>
  <input ref={field} readOnly={busy} aria-label="Message" placeholder="Votre question…"/><button disabled={busy}>Envoyer</button></form>

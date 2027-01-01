@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 
+from rag.service import Source
+
 
 class ChatRequest(BaseModel):
     message: str
@@ -12,6 +14,8 @@ class ChatResponse(BaseModel):
     answer: str
     status: str
     language: str
+    sources: list[Source] = Field(default_factory=list)
+    confident: bool = False
 
 
 class FeedbackRequest(BaseModel):

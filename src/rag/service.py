@@ -51,6 +51,7 @@ FALLBACK = (
     "Vous pouvez reformuler votre question ou contacter la NARSA."
 )
 GREETINGS = {"bonjour", "bonsoir", "salut"}
+NUMBERED_LIST_PREFIX = re.compile(r"^\d+[.)][^\S\r\n]+(?=[^\W\d_])")
 WEATHER_QUESTION = re.compile(
     r"^(?:quelle\s+(?:est\s+la\s+)?meteo\b|quel\s+temps\s+(?:fait|fera)[ -]il\b"
     r"|كيف\s+(?:سيكون\s+)?الطقس\b|ما\s+(?:حاله\s+)?الطقس\b)"
@@ -260,22 +261,30 @@ def _retrieve(query: str) -> list[Chunk]:
     configured = os.getenv("NARSA_CHROMA_DIR")
     if configured:
         threshold = float(os.getenv("NARSA_MIN_COSINE", str(MINIMUM_COSINE)))
-        retriever = _open_hybrid(Path(configured).resolve(), threshold)
-    else:
-        files = []
-        for path in sorted(CORPUS.rglob("*.pdf")):
-            stat = path.stat()
-            files.append((path, stat.st_mtime_ns, stat.st_size))
-        chunks, retriever = _load_corpus(CORPUS, tuple(files))
-        exact = exact_procedure_passages(query, chunks)
-        if exact is not None:
-            return exact[:4]
-    return retriever.search(query)
+        return _open_hybrid(Path(configured).resolve(), threshold).search(query)
+
+    files = []
+    for path in sorted(CORPUS.rglob("*.pdf")):
+        stat = path.stat()
+        files.append((path, stat.st_mtime_ns, stat.st_size))
+    chunks, retriever = _load_corpus(CORPUS, tuple(files))
+    exact = exact_procedure_passages(query, chunks)
+    if exact is not None:
+        return exact[:4]
+
+    passages = retriever.search(query)
+    if passages:
+        return passages
+
+    prepared = prepare_query(query)
+    if prepared.language == "fr" and prepared.hints:
+        return retriever.search(prepared.hints)
+    return []
 
 
 def answer(question: str, history=None) -> RagResult:
     """Return a standalone grounded answer. Accept history for API compatibility."""
-    query = question.strip()
+    query = NUMBERED_LIST_PREFIX.sub("", question.strip(), count=1)
     if query.casefold().rstrip(" !.") in GREETINGS:
         return RagResult("Bonjour, quelle est votre question sur les services NARSA ?", [], False)
     if not query:
