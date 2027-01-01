@@ -1,5 +1,5 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+﻿const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "/api" : "http://127.0.0.1:8000");
 
 export async function checkHealth() {
   const response = await fetch(`${API_BASE_URL}/health`);
@@ -11,7 +11,7 @@ export async function checkHealth() {
 
 export async function sendChatMessage(message, language = "fr") {
   const response = await fetch(`${API_BASE_URL}/chat`, {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(15000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, language }),
   });
