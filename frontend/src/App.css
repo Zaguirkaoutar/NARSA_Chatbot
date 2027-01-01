@@ -48,6 +48,7 @@ dialog::backdrop{background:#08193999;backdrop-filter:blur(5px)}
 .bar button{font-size:24px;background:none;padding:4px}
 dialog section{height:min(54dvh,470px);overflow:auto;padding:18px}
 dialog p{background:#eff3ff;border-radius:15px;padding:14px;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap;animation:enter .25s}
+.chat-sources{margin:-6px 0 12px;padding-left:28px;font-size:.85rem;overflow-wrap:anywhere}
 .mine{margin-left:auto;background:#304cb4;color:white}
 small button{margin-left:6px;padding:6px 11px}
 dialog form{padding:15px}
